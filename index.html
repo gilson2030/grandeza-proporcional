@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz • Matemática (Proporcionalidade Direta)</title>
+
+  <!-- ApexCharts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap');
+
+    :root{
+      --primary:#845ef7;
+      --secondary:#ffd43b;
+
+      --bg0:#070b1a;
+      --bg1:#0b1230;
+      --card:#0e1a3f;
+      --card2:#0b1536;
+
+      --text:#eaf0ff;
+      --muted:rgba(234,240,255,.72);
+      --line:rgba(255,255,255,.10);
+
+      --shadow:0 18px 60px rgba(0,0,0,.45);
+      --radius:22px;
+    }
+
+    body.light{
+      --bg0:#eef2ff;
+      --bg1:#f8f9ff;
+      --card:#ffffff;
+      --card2:#fbfbff;
+
+      --text:#14162b;
+      --muted:rgba(20,22,43,.70);
+      --line:rgba(20,22,43,.12);
+
+      --shadow:0 18px 60px rgba(20,22,43,.10);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:Montserrat, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(132,94,247,.35), transparent 60%),
+        radial-gradient(900px 500px at 85% 15%, rgba(255,212,59,.22), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .themeBtn{
+      position: fixed;
+      top:16px; right:18px;
+      z-index: 10;
+      width:44px; height:44px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor:pointer;
+      font-size:18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      user-select:none;
+    }
+    body.light .themeBtn{
+      background: rgba(255,255,255,.75);
+      box-shadow: 0 10px 30px rgba(20,22,43,.12);
+    }
+
+    .wrap{ width:min(980px, 100%); }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:18px 22px;
+      border-bottom:1px solid var(--line);
+      background: rgba(0,0,0,.08);
+    }
+    body.light .topbar{ background: rgba(255,255,255,.60); }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 0;
+    }
+    .logo{
+      width:34px; height:34px;
+      border-radius:12px;
+      background: conic-gradient(from 210deg, var(--primary), var(--secondary));
+      box-shadow: 0 8px 18px rgba(132,94,247,.25);
+      flex:0 0 auto;
+    }
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+      min-width:0;
+    }
+    .title h1{
+      margin:0;
+      font-size:16px;
+      font-weight:800;
+      letter-spacing:.2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .subtitle{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:600;
+    }
+
+    .meta{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      color:var(--muted);
+      font-weight:800;
+      font-size:13px;
+      white-space:nowrap;
+    }
+    .meta strong{ color:var(--secondary); }
+
+    .progress-wrap{
+      padding:14px 22px 18px 22px;
+      border-bottom:1px solid var(--line);
+    }
+    .progress-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+      color:var(--muted);
+      font-weight:800;
+      font-size:13px;
+    }
+    .progressbar{
+      width:100%;
+      height:10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      overflow:hidden;
+    }
+    body.light .progressbar{ background: rgba(20,22,43,.06); }
+    .progressbar > div{
+      width:0%;
+      height:100%;
+      border-radius:999px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width .35s ease;
+    }
+
+    .card-inner{
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      padding:26px;
+    }
+
+    /* Intro */
+    .section-title{
+      font-size:22px;
+      font-weight:800;
+      margin:6px 0 6px 0;
+    }
+    .section-text{
+      margin:0 0 18px 0;
+      color:var(--muted);
+      font-weight:600;
+      font-size:13px;
+      line-height:1.45;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr 1fr 0.9fr;
+      gap:14px;
+      margin: 14px 0 18px;
+    }
+    @media (max-width:860px){
+      .grid{ grid-template-columns:1fr; }
+    }
+    .field label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:800;
+      margin:0 0 8px 4px;
+    }
+    .field input{
+      width:100%;
+      height:48px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding: 0 14px;
+      outline:none;
+      font-weight:800;
+    }
+    body.light .field input{ background: rgba(20,22,43,.03); }
+    .field input:focus{
+      border-color: rgba(255,212,59,.65);
+      box-shadow: 0 0 0 3px rgba(255,212,59,.12);
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:8px;
+      align-items:center;
+      justify-content:flex-start;
+    }
+    .chip{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-weight:800;
+      font-size:12px;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      user-select:none;
+    }
+    .chip .dot{
+      width:8px; height:8px; border-radius:50%;
+      background: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(255,212,59,.12);
+    }
+
+    /* Quiz */
+    .qhead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-top: 2px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-weight:800;
+      font-size:13px;
+    }
+    .qtext{
+      font-size:20px;
+      font-weight:900;
+      margin: 8px 0 16px 0;
+      color: var(--text);
+      line-height:1.25;
+    }
+    .choices{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      margin: 10px 0 12px;
+    }
+    .choice{
+      width:100%;
+      text-align:left;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      border-radius:16px;
+      padding:14px 14px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:800;
+      line-height:1.25;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    body.light .choice{ background: rgba(20,22,43,.03); }
+    .choice:hover{
+      border-color: rgba(132,94,247,.65);
+      background: rgba(132,94,247,.10);
+    }
+    .choice.selected{
+      border-color: rgba(255,212,59,.85);
+      background: rgba(255,212,59,.12);
+    }
+    .letter{
+      width:34px; height:34px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      background: rgba(255,212,59,.16);
+      border:1px solid rgba(255,212,59,.35);
+      color: var(--secondary);
+      flex:0 0 auto;
+    }
+    .hint{
+      color: var(--muted);
+      font-weight:700;
+      font-size:14px;
+      margin: 6px 0 0;
+    }
+
+    .actions{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:12px;
+      margin-top: 16px;
+    }
+    .btn{
+      border:none;
+      height:44px;
+      padding:0 16px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:900;
+      letter-spacing:.2px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      user-select:none;
+    }
+    .btn-ghost{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.16);
+      color: var(--text);
+    }
+    body.light .btn-ghost{
+      background: rgba(20,22,43,.04);
+      border-color: rgba(20,22,43,.10);
+      color: var(--text);
+    }
+    .btn-confirm{
+      background: linear-gradient(180deg, var(--primary), #6f4df0);
+      color:white;
+      box-shadow: 0 14px 30px rgba(132,94,247,.22);
+    }
+    .btn[disabled]{
+      opacity:.55;
+      cursor:not-allowed;
+      filter:saturate(.4);
+    }
+
+    .alert{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      margin: 0 0 12px 0;
+      background: rgba(255,212,59,.14);
+      border:1px solid rgba(255,212,59,.35);
+      color: var(--secondary);
+      font-weight:900;
+      animation: pop .18s ease;
+    }
+    @keyframes pop{
+      from{ transform: translateY(-8px); opacity:.0; }
+      to{ transform: translateY(0); opacity:1; }
+    }
+
+    /* Result */
+    .resultBox{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+      align-items:start;
+      margin-top: 10px;
+    }
+    @media (max-width:860px){
+      .resultBox{ grid-template-columns: 1fr; }
+    }
+    .panel{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      border-radius:16px;
+      padding:14px;
+    }
+    body.light .panel{ background: rgba(20,22,43,.03); }
+
+    .panel h2{
+      margin:0 0 6px 0;
+      font-size:16px;
+      font-weight:900;
+    }
+    .panel p{
+      margin:0;
+      color:var(--muted);
+      font-weight:700;
+      font-size:13px;
+      line-height:1.45;
+    }
+    .big{
+      font-size:28px;
+      font-weight:900;
+      color: var(--secondary);
+      margin: 10px 0 2px;
+    }
+
+    .rankTitle{
+      margin: 16px 0 10px;
+      font-weight:900;
+      color: var(--text);
+      font-size:14px;
+    }
+    .rankList{
+      list-style:none;
+      padding:0;
+      margin:0;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .rankList li{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      border-radius:14px;
+      padding:10px 12px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      color:var(--muted);
+      font-weight:800;
+      font-size:12px;
+    }
+    body.light .rankList li{ background: rgba(20,22,43,.03); }
+    .rankList strong{ color: var(--secondary); }
+
+    .footer{
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+      padding-top: 12px;
+      border-top:1px solid var(--line);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="themeBtn" id="themeBtn" title="Alternar tema" onclick="toggleTheme()">🌙</div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="title">
+            <h1>Quiz • Matemática (Proporcionalidade Direta)</h1>
+            <div class="subtitle">Razão e Proporção — situações do dia a dia</div>
+          </div>
+        </div>
+        <div class="meta">
+          <span><strong id="totalQ"></strong> questões</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-row">
+          <span id="whoText"></span>
+          <span id="counterText">0 / 10</span>
+        </div>
+        <div class="progressbar"><div id="progressBar"></div></div>
+      </div>
+
+      <div class="card-inner" id="content"></div>
+    </div>
+  </div>
+
+<script>
+  // ======= QUIZ DATA (10) =======
+  const questions = [
+    { tag:"Gráfica", q:"Uma gráfica cobra R$ 0,50 por página impressa. Quanto custa imprimir 80 páginas?", o:["R$ 20,00","R$ 30,00","R$ 40,00","R$ 50,00"], a:2 },
+    { tag:"Transporte", q:"Um motorista de aplicativo cobra R$ 2,00 por quilômetro rodado. Qual o valor de uma corrida de 15 km?", o:["R$ 20,00","R$ 25,00","R$ 30,00","R$ 35,00"], a:2 },
+    { tag:"Cantina", q:"Na cantina, cada salgado custa R$ 4,00. Quanto custa comprar 9 salgados?", o:["R$ 32,00","R$ 34,00","R$ 36,00","R$ 40,00"], a:2 },
+    { tag:"Energia", q:"Uma lâmpada consome 100 W por hora ligada. Quanto consome em 6 horas?", o:["300 W","500 W","600 W","700 W"], a:2 },
+    { tag:"Produção", q:"Uma máquina produz 12 peças por hora. Quantas peças produz em 8 horas?", o:["84","90","96","100"], a:2 },
+    { tag:"Combustível", q:"Um carro percorre 10 km com 1 litro. Quantos km percorre com 18 litros?", o:["150 km","160 km","170 km","180 km"], a:3 },
+    { tag:"Feira", q:"1 kg de maçã custa R$ 6,00. Quanto custam 4 kg?", o:["R$ 18,00","R$ 22,00","R$ 24,00","R$ 26,00"], a:2 },
+    { tag:"Estudo", q:"Um aluno resolve 5 exercícios em 10 minutos. Quantos resolve em 40 minutos?", o:["10","15","20","25"], a:2 },
+    { tag:"Trabalho", q:"Um pedreiro recebe R$ 120,00 por dia. Quanto recebe em 7 dias?", o:["R$ 720,00","R$ 780,00","R$ 840,00","R$ 900,00"], a:2 },
+    { tag:"Fotos", q:"Uma loja cobra R$ 3,00 por foto revelada. Quanto custa revelar 25 fotos?", o:["R$ 65,00","R$ 70,00","R$ 75,00","R$ 80,00"], a:2 }
+  ];
+
+  // ======= CONFIG =======
+  const letters = ["A","B","C","D"];
+  const FOOTER_TEXT = "© 2026 • Quiz criado pelo professor Gilson — Proporcionalidade Direta.";
+
+  // DOM
+  const content = document.getElementById("content");
+  const progressBar = document.getElementById("progressBar");
+  const counterText = document.getElementById("counterText");
+  const whoText = document.getElementById("whoText");
+  document.getElementById("totalQ").textContent = questions.length;
+
+  // State
+  let step = "intro";
+  let current = 0;
+  let answers = Array(questions.length).fill(null);
+  let profile = { aluno:"", professor:"", disciplina:"" };
+  let chartInstance = null;
+
+  // Theme
+  function setTheme(isLight){
+    document.body.classList.toggle("light", isLight);
+    document.getElementById("themeBtn").textContent = isLight ? "☀️" : "🌙";
+    localStorage.setItem("quizTheme", isLight ? "light" : "dark");
+    if(step === "result") setTimeout(()=>renderChart(getScore(), questions.length - getScore()), 0);
+  }
+  function toggleTheme(){ setTheme(!document.body.classList.contains("light")); }
+  const savedTheme = localStorage.getItem("quizTheme");
+  if(savedTheme === "light") setTheme(true);
+
+  function escapeHtml(str){
+    return String(str || "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function setHeader(){
+    const done = (step === "intro") ? 0 : (step === "quiz" ? (current + 1) : questions.length);
+    counterText.textContent = `${done} / ${questions.length}`;
+    const pct = Math.round((done / questions.length) * 100);
+    progressBar.style.width = `${pct}%`;
+
+    if(profile.aluno || profile.professor || profile.disciplina){
+      whoText.textContent = `Aluno: ${profile.aluno || "—"} • Prof.: ${profile.professor || "—"} • Disc.: ${profile.disciplina || "—"}`;
+    } else {
+      whoText.textContent = "";
+    }
+  }
+
+  // Intro
+  function renderIntro(alertMsg=""){
+    step = "intro";
+    counterText.textContent = `0 / ${questions.length}`;
+    progressBar.style.width = "0%";
+    whoText.textContent = "";
+
+    content.innerHTML = `
+      ${alertMsg ? `<div class="alert">⚠️ ${alertMsg}</div>` : ""}
+
+      <div class="section-title">Antes de começar...</div>
+      <p class="section-text">
+        Preencha os dados abaixo e clique em <b>Iniciar</b> para começar o quiz.
+      </p>
+
+      <div class="grid">
+        <div class="field">
+          <label>Nome do aluno</label>
+          <input id="aluno" placeholder="Ex.: Ana Souza" value="${escapeHtml(profile.aluno)}" />
+        </div>
+        <div class="field">
+          <label>Nome do professor</label>
+          <input id="professor" placeholder="Ex.: Prof. Gilson" value="${escapeHtml(profile.professor)}" />
+        </div>
+        <div class="field">
+          <label>Disciplina</label>
+          <input id="disciplina" placeholder="Ex.: Matemática" value="${escapeHtml(profile.disciplina)}" />
+        </div>
+      </div>
+
+      <div class="chips">
+        <span class="chip"><span class="dot"></span> Direta</span>
+        <span class="chip"><span class="dot"></span> Razão e Proporção</span>
+        <span class="chip"><span class="dot"></span> Contextualizada</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-confirm" onclick="startQuiz()">Iniciar</button>
+      </div>
+
+      <div class="footer">${FOOTER_TEXT}</div>
+    `;
+  }
+
+  function startQuiz(){
+    const aluno = (document.getElementById("aluno")?.value || "").trim();
+    const professor = (document.getElementById("professor")?.value || "").trim();
+    const disciplina = (document.getElementById("disciplina")?.value || "").trim();
+
+    profile = { aluno, professor, disciplina };
+
+    if(!aluno || !professor || !disciplina){
+      renderIntro("Preencha todos os campos para iniciar.");
+      return;
+    }
+
+    current = 0;
+    answers = Array(questions.length).fill(null);
+    renderQuestion();
+  }
+
+  // Quiz
+  function renderQuestion(alertMsg=""){
+    step = "quiz";
+    setHeader();
+
+    const q = questions[current];
+    const chosen = answers[current];
+
+    content.innerHTML = `
+      ${alertMsg ? `<div class="alert">⚠️ ${alertMsg}</div>` : ""}
+
+      <div class="qhead">
+        <span>Questão ${current + 1} • ${escapeHtml(q.tag)}</span>
+        <span>${current + 1}/${questions.length}</span>
+      </div>
+
+      <div class="qtext">${escapeHtml(q.q)}</div>
+
+      <div class="choices">
+        ${q.o.map((txt, i)=>`
+          <button class="choice ${chosen===i ? "selected" : ""}" onclick="pick(${i})">
+            <span class="letter">${letters[i]}</span>
+            <span>${escapeHtml(txt)}</span>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="hint">Selecione uma alternativa</div>
+
+      <div class="actions" style="justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="prev()" ${current===0 ? "disabled" : ""}>Voltar</button>
+        <button class="btn btn-confirm" onclick="confirm()">Confirmar resposta</button>
+      </div>
+
+      <div class="footer">${FOOTER_TEXT}</div>
+    `;
+  }
+
+  function pick(i){
+    answers[current] = i;
+    renderQuestion();
+  }
+
+  function confirm(){
+    if(answers[current] === null){
+      renderQuestion("Responda a questão antes de avançar.");
+      return;
+    }
+    current++;
+    if(current >= questions.length){
+      renderResult();
+    }else{
+      renderQuestion();
+    }
+  }
+
+  function prev(){
+    if(current > 0){
+      current--;
+      renderQuestion();
+    }
+  }
+
+  // Result + chart + ranking
+  const RANK_KEY = "quiz_direta_rank_v1";
+
+  function getScore(){
+    return answers.filter((a, idx)=>a === questions[idx].a).length;
+  }
+
+  function saveRanking(score){
+    const now = new Date();
+    const entry = {
+      aluno: profile.aluno,
+      score,
+      total: questions.length,
+      date: now.toLocaleDateString("pt-BR") + " " + now.toLocaleTimeString("pt-BR")
+    };
+    let list = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+    list.push(entry);
+    list.sort((a,b)=> b.score - a.score);
+    list = list.slice(0, 10);
+    localStorage.setItem(RANK_KEY, JSON.stringify(list));
+  }
+
+  function renderRanking(){
+    const list = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+    const ul = document.getElementById("rankList");
+    if(!ul) return;
+    ul.innerHTML = list.map((r, i)=>`
+      <li>
+        <span><strong>${i+1}º</strong> ${escapeHtml(r.aluno)}</span>
+        <span>${r.score}/${r.total}</span>
+      </li>
+    `).join("");
+  }
+
+  function renderChart(right, wrong){
+    const el = document.getElementById("chart");
+    if(!el) return;
+
+    if(chartInstance){
+      chartInstance.destroy();
+      chartInstance = null;
+    }
+
+    const isLight = document.body.classList.contains("light");
+
+    chartInstance = new ApexCharts(el, {
+      chart: { type: "pie", height: 320, fontFamily: "Montserrat, Arial, sans-serif" },
+      series: [right, wrong],
+      labels: ["Acertos", "Erros"],
+      colors: ["#845ef7", "#ffd43b"],
+      legend: { position: "bottom", labels: { colors: isLight ? "#14162b" : "#eaf0ff" } },
+      dataLabels: {
+        enabled: true,
+        style: { fontSize: "14px", fontWeight: 800 },
+        formatter: (val, opts) => `${opts.w.globals.labels[opts.seriesIndex]}: ${val.toFixed(1)}%`
+      },
+      stroke: { width: 2, colors: [isLight ? "#ffffff" : "#0b1536"] }
+    });
+
+    chartInstance.render();
+  }
+
+  function renderResult(){
+    step = "result";
+    const score = getScore();
+    const total = questions.length;
+    const wrong = total - score;
+
+    // barra 100%
+    progressBar.style.width = "100%";
+    counterText.textContent = `${total} / ${total}`;
+
+    saveRanking(score);
+
+    content.innerHTML = `
+      <div class="resultBox">
+        <div class="panel">
+          <h2>Resultado</h2>
+          <div class="big">${score} / ${total}</div>
+          <p>
+            Aluno: <b>${escapeHtml(profile.aluno)}</b><br/>
+            Professor: <b>${escapeHtml(profile.professor)}</b><br/>
+            Disciplina: <b>${escapeHtml(profile.disciplina)}</b>
+          </p>
+          <p style="margin-top:10px;">
+            ${score >= total*0.7 ? "Parabéns, ótimo desempenho! 🎉" : "Continue praticando! 💪"}
+          </p>
+
+          <div class="rankTitle">Ranking (no dispositivo)</div>
+          <ul class="rankList" id="rankList"></ul>
+
+          <div class="actions" style="justify-content:flex-end;">
+            <button class="btn btn-ghost" onclick="backToStart()">Voltar ao início</button>
+            <button class="btn btn-confirm" onclick="retry()">Refazer</button>
+          </div>
+        </div>
+
+        <div class="panel" id="chart"></div>
+      </div>
+
+      <div class="footer">${FOOTER_TEXT}</div>
+    `;
+
+    renderRanking();
+    renderChart(score, wrong);
+  }
+
+  function retry(){
+    current = 0;
+    answers = Array(questions.length).fill(null);
+    renderQuestion();
+  }
+
+  function backToStart(){
+    current = 0;
+    answers = Array(questions.length).fill(null);
+    renderIntro();
+  }
+
+  // Boot
+  renderIntro();
+</script>
+</body>
+</html>
